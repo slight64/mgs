@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { InventoryService } from './inventory.service';
-import { Marketplace, EventType } from '../../../generated/prisma';
+import { Marketplace, EventType } from '../../../generated/prisma/client';
 
 class ApplyEventDto {
   eventId!: string;

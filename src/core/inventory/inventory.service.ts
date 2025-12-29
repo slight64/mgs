@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@/prisma/prisma.service';
 import {
   EventType,
   Marketplace,
   PrismaClient,
   PushStatus,
-} from '../../../generated/prisma';
+} from '../../../generated/prisma/client';
 
 type TransactionClient = Omit<
   PrismaClient,

@@ -22,8 +22,9 @@ enum PushStatus {
 }
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "esm"
 }
 
 datasource db {
@@ -33,11 +34,15 @@ datasource db {
 model Product {
   sku       String   @id
   name      String?
+  barcode   String?
+  category  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  stock  Stock?
-  events Event[]
+  stock   Stock?
+  events  Event[]
+  batches Batch[]
+  sales   Sale[]
 }
 
 model Stock {
@@ -76,4 +81,62 @@ model PushTask {
 
   @@index([status])
   @@index([marketplace, status])
+}
+
+model Batch {
+  id        Int      @id @default(autoincrement())
+  sku       String
+  quantity  Int
+  remaining Int
+  costPrice Decimal  @db.Decimal(12, 2)
+  totalCost Decimal  @db.Decimal(12, 2)
+  arrivedAt DateTime @default(now())
+  note      String?
+
+  product   Product    @relation(fields: [sku], references: [sku])
+  saleItems SaleItem[]
+
+  @@index([sku])
+  @@index([arrivedAt])
+}
+
+model Sale {
+  id           Int         @id @default(autoincrement())
+  eventId      String      @unique
+  marketplace  Marketplace
+  sku          String
+  quantity     Int
+  salePrice    Decimal     @db.Decimal(12, 2)
+  totalRevenue Decimal     @db.Decimal(12, 2)
+  commission   Decimal     @db.Decimal(12, 2)
+  costTotal    Decimal     @db.Decimal(12, 2)
+  profit       Decimal     @db.Decimal(12, 2)
+  soldAt       DateTime    @default(now())
+
+  product Product    @relation(fields: [sku], references: [sku])
+  items   SaleItem[]
+
+  @@index([sku])
+  @@index([marketplace])
+  @@index([soldAt])
+}
+
+model SaleItem {
+  id        Int     @id @default(autoincrement())
+  saleId    Int
+  batchId   Int
+  quantity  Int
+  costPrice Decimal @db.Decimal(12, 2)
+
+  sale  Sale  @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  batch Batch @relation(fields: [batchId], references: [id])
+
+  @@index([saleId])
+  @@index([batchId])
+}
+
+model MarketplaceConfig {
+  marketplace    Marketplace @id
+  commissionRate Decimal     @db.Decimal(5, 4)
+  updatedAt      DateTime    @updatedAt
 }
