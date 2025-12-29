@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: stockhub-postgres
+    environment:
+      POSTGRES_USER: stock
+      POSTGRES_PASSWORD: stock
+      POSTGRES_DB: stockhub
+    ports:
+      - "5432:5432"
+    volumes:
+      - stockhub_pg:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: stockhub-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - stockhub_redis:/data
+
+volumes:
+  stockhub_pg:
+  stockhub_redis:
